@@ -5,24 +5,24 @@ import { AggregatorStore } from "../store.js";
 
 const replayLines = [
   ["twitch-banks", "chartwitch", "This unified view is already cleaner than my mod dashboard."],
-  ["kick-banks", "greenroommax", "Kick chat showing up with labels is huge."],
-  ["x-marketbubble", "MarketBubble", "Live challenge updates are flowing through the same feed."],
-  ["twitch-ansem", "candlemage", "Viewer totals at the top make the stream race obvious."],
+  ["kick-marketbubble", "greenroommax", "Kick chat showing up with labels is huge."],
+  ["x-marketbubble", "marketbubble", "Live challenge updates are flowing through the same feed."],
+  ["twitch-marketbubble", "candlemage", "Viewer totals at the top make the stream race obvious."],
   ["kick-ansem", "solstreamer", "Need source filters for high speed launches."],
-  ["x-banks", "Banks", "Demo mode is clutch when API access gets weird."],
+  ["x-banks", "banks", "Demo mode is clutch when API access gets weird."],
   ["twitch-marketbubble", "tickerwatch", "Market Bubble chat looks good in the tape."],
   ["kick-marketbubble", "latencyzero", "This would be perfect on a second monitor."],
-  ["x-ansem", "ansem", "Prediction-market chat needs one clean stream view."],
+  ["x-ansem", "blknoiz06", "Prediction-market chat needs one clean stream view."],
   ["twitch-banks", "modfocus", "Can see which platform is spiking without tab hopping."],
-  ["x-marketbubble", "MarketBubble", "$10k challenge entries are getting serious."],
+  ["x-marketbubble", "marketbubble", "$10k challenge entries are getting serious."],
   ["kick-ansem", "riskon", "The health panel makes replay vs live honest."],
-  ["twitch-ansem", "blockheight", "Filter to Ansem only during market panic."],
-  ["x-banks", "Banks", "Multiple creators, one real-time tape."],
-  ["kick-banks", "cliphunter", "Someone clip this UI."],
+  ["twitch-banks", "blockheight", "Filter to one creator during market panic."],
+  ["x-banks", "banks", "Multiple creators, one real-time tape."],
+  ["kick-ansem", "cliphunter", "Someone clip this UI."],
   ["twitch-marketbubble", "designops", "Chronological merge feels right."],
   ["kick-marketbubble", "greenroom", "Kick and Twitch numbers stay readable on stream."],
-  ["x-ansem", "ansem", "X reach belongs next to live viewers, not mixed into them."],
-  ["x-marketbubble", "MarketBubble", "Deadline is June 11. Build fast."]
+  ["x-ansem", "blknoiz06", "X reach belongs next to live viewers, not mixed into them."],
+  ["x-marketbubble", "marketbubble", "Deadline is June 11. Build fast."]
 ] as const;
 
 export function startReplayConnector(

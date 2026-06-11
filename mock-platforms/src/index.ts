@@ -18,7 +18,18 @@ import { WebSocketServer } from "ws";
 const channels = ["banks", "ansem", "marketbubble"] as const;
 type Channel = (typeof channels)[number];
 
-const xHandles: Record<Channel, string> = { banks: "Banks", ansem: "ansem", marketbubble: "MarketBubble" };
+// Real channel map: Banks = Twitch fazebanks + X banks; Ansem = Kick ansem +
+// X blknoiz06; Market Bubble = marketbubble on all three.
+const twitchLogins: Partial<Record<Channel, string>> = { banks: "fazebanks", marketbubble: "marketbubble" };
+const kickSlugs: Partial<Record<Channel, string>> = { ansem: "ansem", marketbubble: "marketbubble" };
+const xHandles: Record<Channel, string> = { banks: "banks", ansem: "blknoiz06", marketbubble: "marketbubble" };
+
+const channelByTwitchLogin = new Map(
+  (Object.entries(twitchLogins) as [Channel, string][]).map(([channel, login]) => [login, channel])
+);
+const channelByKickSlug = new Map(
+  (Object.entries(kickSlugs) as [Channel, string][]).map(([channel, slug]) => [slug, channel])
+);
 
 const chatters = ["chartwitch", "candlemage", "tickerwatch", "greenroommax", "solstreamer", "latencyzero", "blockheight", "riskon", "cliphunter", "modfocus"];
 
@@ -99,15 +110,18 @@ export function createMockPlatforms(options: { port?: number } = {}): Promise<Mo
     const logins = ([] as string[]).concat((request.query.user_login as string | string[]) ?? []);
     const data = logins
       .map((login) => login.toLowerCase())
-      .filter((login): login is Channel => (channels as readonly string[]).includes(login))
-      .map((login) => ({
-        id: `mock-${login}`,
-        user_login: login,
-        user_name: login,
-        type: "live",
-        viewer_count: viewers.twitch[login],
-        started_at: new Date(Date.now() - 3_600_000).toISOString()
-      }));
+      .flatMap((login) => {
+        const channel = channelByTwitchLogin.get(login);
+        if (!channel) return [];
+        return [{
+          id: `mock-${login}`,
+          user_login: login,
+          user_name: login,
+          type: "live",
+          viewer_count: viewers.twitch[channel],
+          started_at: new Date(Date.now() - 3_600_000).toISOString()
+        }];
+      });
     response.json({ data });
   });
 
@@ -124,8 +138,11 @@ export function createMockPlatforms(options: { port?: number } = {}): Promise<Mo
     const ids = ([] as string[]).concat((request.query.broadcaster_user_id as string | string[]) ?? []);
     const data = ids
       .map((id) => id.toLowerCase())
-      .filter((id): id is Channel => (channels as readonly string[]).includes(id))
-      .map((id) => ({ broadcaster_user_id: id, slug: id, viewer_count: viewers.kick[id], has_mature_content: false }));
+      .flatMap((slug) => {
+        const channel = channelByKickSlug.get(slug);
+        if (!channel) return [];
+        return [{ broadcaster_user_id: slug, slug, viewer_count: viewers.kick[channel], has_mature_content: false }];
+      });
     response.json({ data });
   });
 
@@ -137,15 +154,16 @@ export function createMockPlatforms(options: { port?: number } = {}): Promise<Mo
       return;
     }
     for (const id of ids) {
-      const channel = id.toLowerCase() as Channel;
-      if (!(channels as readonly string[]).includes(channel)) continue;
-      clearInterval(kickSubscriptions.get(channel));
+      const slug = id.toLowerCase();
+      const channel = channelByKickSlug.get(slug);
+      if (!channel) continue;
+      clearInterval(kickSubscriptions.get(slug));
       const timer = setInterval(async () => {
         const fromCreator = Math.random() < 0.2;
         const payload = JSON.stringify({
           message_id: randomUUID(),
-          broadcaster: { user_id: channel, username: channel, channel_slug: channel },
-          sender: fromCreator ? { user_id: channel, username: channel } : { user_id: pick(chatters), username: pick(chatters) },
+          broadcaster: { user_id: slug, username: slug, channel_slug: slug },
+          sender: fromCreator ? { user_id: slug, username: slug } : { user_id: pick(chatters), username: pick(chatters) },
           content: fromCreator ? pick(creatorLines[channel]) : pick(chatLines)
         });
         const messageId = randomUUID();
@@ -168,7 +186,7 @@ export function createMockPlatforms(options: { port?: number } = {}): Promise<Mo
           // Aggregator not up yet; webhook delivery retries on the next tick.
         }
       }, 2400 + Math.random() * 600);
-      kickSubscriptions.set(channel, timer);
+      kickSubscriptions.set(slug, timer);
       timers.push(timer);
     }
     response.status(201).json({ data: ids.map((id) => ({ broadcaster_user_id: id, event: "chat.message.sent", version: 1 })) });
@@ -191,7 +209,7 @@ export function createMockPlatforms(options: { port?: number } = {}): Promise<Mo
           author_id: `u-${username.toLowerCase()}`
         },
         includes: { users: [{ id: `u-${username.toLowerCase()}`, username }] },
-        matching_rules: [{ id: `rule-${channel}`, tag: channel }]
+        matching_rules: [{ id: `rule-${channel}`, tag: xHandles[channel] }]
       };
       response.write(`${JSON.stringify(post)}\r\n`);
     }, 3800);
@@ -230,15 +248,15 @@ export function createMockPlatforms(options: { port?: number } = {}): Promise<Mo
   });
 
   wss.on("connection", (socket) => {
-    const joined = new Set<Channel>();
+    const joined = new Set<string>();
     socket.on("message", (data) => {
       for (const line of data.toString().split("\r\n")) {
         if (line.startsWith("NICK")) {
           socket.send(":tmi.twitch.tv 001 mock :Welcome, GLHF!\r\n");
         } else if (line.startsWith("JOIN")) {
           for (const raw of line.slice(5).split(",")) {
-            const channel = raw.replace("#", "").trim().toLowerCase();
-            if ((channels as readonly string[]).includes(channel)) joined.add(channel as Channel);
+            const login = raw.replace("#", "").trim().toLowerCase();
+            if (channelByTwitchLogin.has(login)) joined.add(login);
           }
         } else if (line.startsWith("PING")) {
           socket.send(`${line.replace("PING", "PONG")}\r\n`);
@@ -247,11 +265,12 @@ export function createMockPlatforms(options: { port?: number } = {}): Promise<Mo
     });
     const timer = setInterval(() => {
       if (joined.size === 0) return;
-      const channel = pick([...joined]);
+      const login = pick([...joined]);
+      const channel = channelByTwitchLogin.get(login)!;
       const fromCreator = Math.random() < 0.12;
-      const author = fromCreator ? channel : pick(chatters);
+      const author = fromCreator ? login : pick(chatters);
       const body = fromCreator ? pick(creatorLines[channel]) : pick(chatLines);
-      socket.send(`:${author}!${author}@${author}.tmi.twitch.tv PRIVMSG #${channel} :${body}\r\n`);
+      socket.send(`:${author}!${author}@${author}.tmi.twitch.tv PRIVMSG #${login} :${body}\r\n`);
     }, 1600 + Math.random() * 500);
     timers.push(timer);
     socket.on("close", () => clearInterval(timer));

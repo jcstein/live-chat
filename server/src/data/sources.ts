@@ -1,12 +1,15 @@
 import type { Source } from "@aggregator/shared";
 
+// Real channel map: Banks streams on Twitch (fazebanks) and posts on X (banks);
+// Ansem streams on Kick (ansem) and posts on X (blknoiz06); Market Bubble is
+// @marketbubble everywhere.
 export const seedSources: Source[] = [
   {
     id: "twitch-banks",
     platform: "twitch",
     displayName: "Banks",
-    handle: "banks",
-    channelId: "banks",
+    handle: "fazebanks",
+    channelId: "fazebanks",
     enabled: true,
     status: "replay",
     viewerCount: 18420,
@@ -15,41 +18,15 @@ export const seedSources: Source[] = [
     mode: "replay"
   },
   {
-    id: "kick-banks",
-    platform: "kick",
+    id: "x-banks",
+    platform: "x",
     displayName: "Banks",
     handle: "banks",
     userId: "banks",
     enabled: true,
     status: "replay",
-    viewerCount: 9210,
-    audience: { label: "viewers", value: 9210, kind: "live" },
-    lastEventAt: null,
-    mode: "replay"
-  },
-  {
-    id: "x-banks",
-    platform: "x",
-    displayName: "Banks",
-    handle: "Banks",
-    userId: "Banks",
-    enabled: true,
-    status: "replay",
     viewerCount: null,
     audience: { label: "reach", value: 38600, kind: "cumulative" },
-    lastEventAt: null,
-    mode: "replay"
-  },
-  {
-    id: "twitch-ansem",
-    platform: "twitch",
-    displayName: "Ansem",
-    handle: "ansem",
-    channelId: "ansem",
-    enabled: true,
-    status: "replay",
-    viewerCount: 12440,
-    audience: { label: "viewers", value: 12440, kind: "live" },
     lastEventAt: null,
     mode: "replay"
   },
@@ -70,8 +47,8 @@ export const seedSources: Source[] = [
     id: "x-ansem",
     platform: "x",
     displayName: "Ansem",
-    handle: "ansem",
-    userId: "ansem",
+    handle: "blknoiz06",
+    userId: "blknoiz06",
     enabled: true,
     status: "replay",
     viewerCount: null,
@@ -109,8 +86,8 @@ export const seedSources: Source[] = [
     id: "x-marketbubble",
     platform: "x",
     displayName: "Market Bubble",
-    handle: "MarketBubble",
-    userId: "MarketBubble",
+    handle: "marketbubble",
+    userId: "marketbubble",
     enabled: true,
     status: "replay",
     viewerCount: null,

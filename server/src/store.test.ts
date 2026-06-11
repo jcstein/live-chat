@@ -3,9 +3,9 @@ import { normalizeMessage } from "./normalizers.js";
 import { AggregatorStore } from "./store.js";
 
 describe("AggregatorStore", () => {
-  it("starts with the 3 creator by 3 platform matrix", () => {
+  it("starts with the real creator/platform roster", () => {
     const store = new AggregatorStore();
-    expect(store.listSources()).toHaveLength(9);
+    expect(store.listSources()).toHaveLength(7);
     expect([...new Set(store.listSources().map((source) => source.displayName))]).toEqual(["Banks", "Ansem", "Market Bubble"]);
   });
 
