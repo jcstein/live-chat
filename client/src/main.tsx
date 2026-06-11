@@ -197,7 +197,8 @@ function Overlay({
               <button
                 key={theme}
                 className={overlayTheme === theme ? "active" : ""}
-                onClick={() => {
+                onClick={(event) => {
+                  event.currentTarget.blur();
                   setOverlayTheme(theme);
                   const nextUrl = new URL(window.location.href);
                   nextUrl.searchParams.set("theme", theme);
@@ -208,11 +209,11 @@ function Overlay({
               </button>
             ))}
             <span className="overlayControlDivider" />
-            <button onClick={() => changeOverlayScale(overlayScale - 0.1)} aria-label="Decrease overlay scale">−</button>
-            <button className="overlayScaleValue" onClick={() => changeOverlayScale(1)} title="Reset overlay scale">
+            <button onClick={(event) => { event.currentTarget.blur(); changeOverlayScale(overlayScale - 0.1); }} aria-label="Decrease overlay scale">−</button>
+            <button className="overlayScaleValue" onClick={(event) => { event.currentTarget.blur(); changeOverlayScale(1); }} title="Reset overlay scale">
               {Math.round(overlayScale * 100)}%
             </button>
-            <button onClick={() => changeOverlayScale(overlayScale + 0.1)} aria-label="Increase overlay scale">+</button>
+            <button onClick={(event) => { event.currentTarget.blur(); changeOverlayScale(overlayScale + 0.1); }} aria-label="Increase overlay scale">+</button>
           </div>
 
           <div className="overlayViewerBar">

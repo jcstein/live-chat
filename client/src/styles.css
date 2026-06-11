@@ -229,7 +229,12 @@ h1 {
   font-family: "Didot", "Bodoni 72", Georgia, serif;
   font-size: 46px;
   font-weight: 400;
-  line-height: 1.05;
+  /* Didot descenders overflow tighter line boxes and collide with the subtitle. */
+  line-height: 1.2;
+}
+
+.topbar p {
+  margin-top: 6px;
 }
 
 .actions,
