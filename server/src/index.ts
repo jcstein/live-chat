@@ -4,6 +4,7 @@ import express from "express";
 import { existsSync } from "node:fs";
 import http from "node:http";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { Server } from "socket.io";
 import type { ClientToServerEvents, Platform, ServerToClientEvents } from "@aggregator/shared";
 import { platformConfig } from "./config.js";
@@ -73,7 +74,8 @@ app.post("/webhooks/kick", (request, response) => {
   response.status(202).json({ ok: true });
 });
 
-const clientDist = path.resolve(process.cwd(), "client/dist");
+const serverDist = path.dirname(fileURLToPath(import.meta.url));
+const clientDist = path.resolve(serverDist, "../../client/dist");
 if (existsSync(clientDist)) {
   app.use(express.static(clientDist));
   app.get("*", (_request, response) => response.sendFile(path.join(clientDist, "index.html")));
