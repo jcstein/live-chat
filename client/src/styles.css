@@ -743,6 +743,17 @@ button {
   background: #ffffff;
 }
 
+.overlayControlDivider {
+  width: 1px;
+  margin: 4px 1px;
+  background: rgba(255, 255, 255, 0.25);
+}
+
+.overlayControls .overlayScaleValue {
+  min-width: 44px;
+  padding-inline: 5px;
+}
+
 /* Lives inside .overlayFeed so measured widths (and thus wrapping/heights)
    exactly match the rendered feed. */
 .overlayMeasure {

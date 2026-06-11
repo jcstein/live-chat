@@ -13,7 +13,7 @@ const fixedOverlayLimitParam = Number(overlayParams.get("limit"));
 const fixedOverlayLimit = Number.isFinite(fixedOverlayLimitParam) && fixedOverlayLimitParam > 0 ? Math.min(80, Math.floor(fixedOverlayLimitParam)) : null;
 const showOverlayControls = overlayParams.get("controls") === "1";
 const overlayScaleParam = Number(overlayParams.get("scale"));
-const overlayScale = Number.isFinite(overlayScaleParam) && overlayScaleParam > 0 ? Math.min(2, Math.max(0.6, overlayScaleParam)) : 1;
+const initialOverlayScale = Number.isFinite(overlayScaleParam) && overlayScaleParam > 0 ? Math.min(2, Math.max(0.6, overlayScaleParam)) : 1;
 const platforms: Platform[] = ["twitch", "kick", "x"];
 // Must match the CSS gap on .overlayFeed.
 const OVERLAY_FEED_GAP = 16;
@@ -92,6 +92,7 @@ function Overlay({
   const measureRef = useRef<HTMLDivElement | null>(null);
   const [feedHeight, setFeedHeight] = useState(0);
   const [messageHeights, setMessageHeights] = useState<Record<string, number>>({});
+  const [overlayScale, setOverlayScale] = useState(initialOverlayScale);
   const sourceById = useMemo(() => new Map(sources.map((source) => [source.id, source])), [sources]);
   const messagePool = useMemo(() => messages.slice(0, fixedOverlayLimit ?? 80).reverse(), [messages]);
 
@@ -112,7 +113,15 @@ function Overlay({
       if (id) next[id] = (element as HTMLElement).offsetHeight;
     }
     setMessageHeights(next);
-  }, [messagePool]);
+  }, [messagePool, overlayScale]);
+
+  const changeOverlayScale = (nextScale: number) => {
+    const scale = Math.min(2, Math.max(0.6, Math.round(nextScale * 10) / 10));
+    setOverlayScale(scale);
+    const nextUrl = new URL(window.location.href);
+    nextUrl.searchParams.set("scale", String(scale));
+    window.history.replaceState(null, "", nextUrl.toString());
+  };
 
   const lastTopMessageId = useRef<string | null>(null);
 
@@ -170,6 +179,12 @@ function Overlay({
                 {theme}
               </button>
             ))}
+            <span className="overlayControlDivider" />
+            <button onClick={() => changeOverlayScale(overlayScale - 0.1)} aria-label="Decrease overlay scale">−</button>
+            <button className="overlayScaleValue" onClick={() => changeOverlayScale(1)} title="Reset overlay scale">
+              {Math.round(overlayScale * 100)}%
+            </button>
+            <button onClick={() => changeOverlayScale(overlayScale + 0.1)} aria-label="Increase overlay scale">+</button>
           </div>
 
           <div className="overlayViewerBar">
