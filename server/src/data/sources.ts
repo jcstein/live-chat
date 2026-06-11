@@ -1,0 +1,121 @@
+import type { Source } from "@aggregator/shared";
+
+export const seedSources: Source[] = [
+  {
+    id: "twitch-banks",
+    platform: "twitch",
+    displayName: "Banks",
+    handle: "banks",
+    channelId: "banks",
+    enabled: true,
+    status: "replay",
+    viewerCount: 18420,
+    audience: { label: "viewers", value: 18420, kind: "live" },
+    lastEventAt: null,
+    mode: "replay"
+  },
+  {
+    id: "kick-banks",
+    platform: "kick",
+    displayName: "Banks",
+    handle: "banks",
+    userId: "banks",
+    enabled: true,
+    status: "replay",
+    viewerCount: 9210,
+    audience: { label: "viewers", value: 9210, kind: "live" },
+    lastEventAt: null,
+    mode: "replay"
+  },
+  {
+    id: "x-banks",
+    platform: "x",
+    displayName: "Banks",
+    handle: "Banks",
+    userId: "Banks",
+    enabled: true,
+    status: "replay",
+    viewerCount: null,
+    audience: { label: "reach", value: 38600, kind: "cumulative" },
+    lastEventAt: null,
+    mode: "replay"
+  },
+  {
+    id: "twitch-ansem",
+    platform: "twitch",
+    displayName: "Ansem",
+    handle: "ansem",
+    channelId: "ansem",
+    enabled: true,
+    status: "replay",
+    viewerCount: 12440,
+    audience: { label: "viewers", value: 12440, kind: "live" },
+    lastEventAt: null,
+    mode: "replay"
+  },
+  {
+    id: "kick-ansem",
+    platform: "kick",
+    displayName: "Ansem",
+    handle: "ansem",
+    userId: "ansem",
+    enabled: true,
+    status: "replay",
+    viewerCount: 6780,
+    audience: { label: "viewers", value: 6780, kind: "live" },
+    lastEventAt: null,
+    mode: "replay"
+  },
+  {
+    id: "x-ansem",
+    platform: "x",
+    displayName: "Ansem",
+    handle: "ansem",
+    userId: "ansem",
+    enabled: true,
+    status: "replay",
+    viewerCount: null,
+    audience: { label: "reach", value: 42700, kind: "cumulative" },
+    lastEventAt: null,
+    mode: "replay"
+  },
+  {
+    id: "twitch-marketbubble",
+    platform: "twitch",
+    displayName: "Market Bubble",
+    handle: "marketbubble",
+    channelId: "marketbubble",
+    enabled: true,
+    status: "replay",
+    viewerCount: 15780,
+    audience: { label: "viewers", value: 15780, kind: "live" },
+    lastEventAt: null,
+    mode: "replay"
+  },
+  {
+    id: "kick-marketbubble",
+    platform: "kick",
+    displayName: "Market Bubble",
+    handle: "marketbubble",
+    userId: "marketbubble",
+    enabled: true,
+    status: "replay",
+    viewerCount: 13240,
+    audience: { label: "viewers", value: 13240, kind: "live" },
+    lastEventAt: null,
+    mode: "replay"
+  },
+  {
+    id: "x-marketbubble",
+    platform: "x",
+    displayName: "Market Bubble",
+    handle: "MarketBubble",
+    userId: "MarketBubble",
+    enabled: true,
+    status: "replay",
+    viewerCount: null,
+    audience: { label: "reach", value: 58400, kind: "cumulative" },
+    lastEventAt: null,
+    mode: "replay"
+  }
+];

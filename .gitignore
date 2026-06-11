@@ -1,5 +1,8 @@
 node_modules/
 dist/
+.npm-cache/
+false/
+*.tsbuildinfo
 .env
 .env.*
 !.env.example
