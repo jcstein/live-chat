@@ -48,6 +48,22 @@ export class AggregatorStore {
     return updated;
   }
 
+  setHealth(sourceId: string, patch: Partial<ConnectorHealth>) {
+    const current = this.health.get(sourceId);
+    if (!current) return undefined;
+    const next = { ...current, ...patch };
+    this.health.set(sourceId, next);
+    return next;
+  }
+
+  updateAudience(sourceId: string, value: number | null) {
+    const source = this.sources.get(sourceId);
+    if (!source) return undefined;
+    return this.updateSourceStatus(sourceId, {
+      audience: source.audience ? { ...source.audience, value } : { label: "reach", value, kind: "cumulative" }
+    });
+  }
+
   updateSourceStatus(sourceId: string, patch: Partial<Source>) {
     const source = this.sources.get(sourceId);
     if (!source) return undefined;

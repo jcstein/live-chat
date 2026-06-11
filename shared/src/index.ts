@@ -1,6 +1,6 @@
 export type Platform = "twitch" | "kick" | "x";
 export type SourceStatus = "setup" | "connecting" | "live" | "replay" | "degraded" | "offline" | "error";
-export type ConnectorMode = "live" | "replay" | "setup";
+export type ConnectorMode = "live" | "mock" | "replay" | "setup";
 
 export type AudienceMetric = {
   label: "viewers" | "reach";

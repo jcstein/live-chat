@@ -26,6 +26,14 @@ export function normalizeMessage(input: NormalizedInput): ChatMessage {
   };
 }
 
+const TWITCH_PRIVMSG = /^(?:@\S+ )?:(\S+?)!\S+ PRIVMSG #(\S+) :(.*)$/;
+
+export function parseTwitchIrcLine(line: string): { author: string; channel: string; body: string } | null {
+  const match = TWITCH_PRIVMSG.exec(line.trim());
+  if (!match) return null;
+  return { author: match[1], channel: match[2].toLowerCase(), body: match[3] };
+}
+
 export function normalizeKickWebhook(payload: any, sourceId: string): ChatMessage {
   return normalizeMessage({
     platform: "kick",

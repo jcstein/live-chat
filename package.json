@@ -4,14 +4,18 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "concurrently -n server,client -c cyan,magenta \"npm:dev --workspace server\" \"npm:dev --workspace client\"",
-    "build": "npm run build --workspace shared && npm run build --workspace server && npm run build --workspace client",
+    "dev": "concurrently -n mock,server,client -c yellow,cyan,magenta \"npm:dev --workspace mock-platforms\" \"npm:dev --workspace server\" \"npm:dev --workspace client\"",
+    "dev:live": "DATA_MODE=live concurrently -n server,client -c cyan,magenta \"npm:dev --workspace server\" \"npm:dev --workspace client\"",
+    "dev:replay": "DATA_MODE=replay concurrently -n server,client -c cyan,magenta \"npm:dev --workspace server\" \"npm:dev --workspace client\"",
+    "build": "npm run build --workspace shared && npm run build --workspace mock-platforms && npm run build --workspace server && npm run build --workspace client",
+    "start": "concurrently --kill-others -n mock,server \"npm:start --workspace mock-platforms\" \"npm:start --workspace server\"",
     "test": "npm run test --workspace server"
   },
   "workspaces": [
     "client",
     "server",
-    "shared"
+    "shared",
+    "mock-platforms"
   ],
   "devDependencies": {
     "concurrently": "^9.1.2",

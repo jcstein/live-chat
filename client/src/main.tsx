@@ -4,15 +4,19 @@ import { io } from "socket.io-client";
 import type { ChatMessage, ConnectorHealth, Platform, ServerSnapshot, Source, ViewerSummary } from "@aggregator/shared";
 import "./styles.css";
 
-const socket = io(import.meta.env.VITE_SERVER_URL ?? "http://localhost:4100");
+const socket = io(import.meta.env.VITE_SERVER_URL || window.location.origin);
 const overlayParams = new URLSearchParams(window.location.search);
 const isOverlayMode = overlayParams.get("overlay") === "1";
-type OverlayTheme = "clear" | "dark" | "light";
-const overlayThemes: OverlayTheme[] = ["clear", "dark", "light"];
+type OverlayTheme = "dark" | "light";
+const overlayThemes: OverlayTheme[] = ["dark", "light"];
 const fixedOverlayLimitParam = Number(overlayParams.get("limit"));
 const fixedOverlayLimit = Number.isFinite(fixedOverlayLimitParam) && fixedOverlayLimitParam > 0 ? Math.min(80, Math.floor(fixedOverlayLimitParam)) : null;
 const showOverlayControls = overlayParams.get("controls") === "1";
+const overlayScaleParam = Number(overlayParams.get("scale"));
+const overlayScale = Number.isFinite(overlayScaleParam) && overlayScaleParam > 0 ? Math.min(2, Math.max(0.6, overlayScaleParam)) : 1;
 const platforms: Platform[] = ["twitch", "kick", "x"];
+// Must match the CSS gap on .overlayFeed.
+const OVERLAY_FEED_GAP = 16;
 
 if (isOverlayMode) {
   document.documentElement.style.background = "transparent";
@@ -21,7 +25,7 @@ if (isOverlayMode) {
 
 function getInitialOverlayTheme(): OverlayTheme {
   const requestedTheme = overlayParams.get("theme");
-  return overlayThemes.includes(requestedTheme as OverlayTheme) ? (requestedTheme as OverlayTheme) : "clear";
+  return overlayThemes.includes(requestedTheme as OverlayTheme) ? (requestedTheme as OverlayTheme) : "dark";
 }
 
 function formatCount(value: number | null | undefined) {
@@ -49,12 +53,19 @@ type OverlayViewerStats = {
 };
 
 function OverlayMessage({ message, source, measure = false }: { message: ChatMessage; source?: Source; measure?: boolean }) {
+  const isCreator = source ? message.author.toLowerCase() === source.handle.toLowerCase() : false;
   return (
-    <article className={`message platform-${message.platform} ${measure ? "measureMessage" : ""}`}>
+    <article className={`message platform-${message.platform} ${isCreator ? "fromCreator" : ""} ${measure ? "measureMessage" : ""}`}>
       <div className="messageMeta">
         <span className="badge">{platformLabel(message.platform)}</span>
-        <strong>{source?.displayName ?? message.sourceId}</strong>
-        <span>@{message.author}</span>
+        {isCreator ? (
+          <strong className="creatorName">@{message.author}</strong>
+        ) : (
+          <>
+            <strong>@{message.author}</strong>
+            <span className="chatContext">in {source?.displayName ?? message.sourceId}</span>
+          </>
+        )}
         <span>{new Date(message.timestamp).toLocaleTimeString([], { hour: "numeric", minute: "2-digit", second: "2-digit" })}</span>
         {message.isReplay ? <span className="replayBadge">REPLAY</span> : null}
       </div>
@@ -103,12 +114,14 @@ function Overlay({
     setMessageHeights(next);
   }, [messagePool]);
 
+  const lastTopMessageId = useRef<string | null>(null);
+
   const fittedMessages = useMemo(() => {
     if (fixedOverlayLimit) return messages.slice(0, fixedOverlayLimit);
     if (!feedHeight) return messages.slice(0, 6);
     const selected: ChatMessage[] = [];
     let used = 0;
-    const gap = 24;
+    const gap = OVERLAY_FEED_GAP;
     for (const message of messages) {
       const height = messageHeights[message.id];
       if (!height) continue;
@@ -120,8 +133,26 @@ function Overlay({
     return selected;
   }, [feedHeight, messageHeights, messages]);
 
+  // Slide the feed down by the incoming message's height so new entries
+  // scroll in instead of snapping the whole list (reads as flicker on stream).
+  useLayoutEffect(() => {
+    const feedElement = feedRef.current;
+    const topMessage = fittedMessages[0];
+    if (!feedElement || !topMessage) return;
+    const previousTopId = lastTopMessageId.current;
+    lastTopMessageId.current = topMessage.id;
+    const height = messageHeights[topMessage.id];
+    if (!previousTopId || previousTopId === topMessage.id || !height) return;
+    feedElement.style.transition = "none";
+    feedElement.style.transform = `translateY(-${height + OVERLAY_FEED_GAP}px)`;
+    requestAnimationFrame(() => {
+      feedElement.style.transition = "transform 420ms cubic-bezier(0.22, 0.9, 0.32, 1)";
+      feedElement.style.transform = "translateY(0)";
+    });
+  }, [fittedMessages, messageHeights]);
+
   return (
-    <main className={`app overlayMode overlay-${overlayTheme}`}>
+    <main className={`app overlayMode overlay-${overlayTheme}`} style={{ "--overlayScale": overlayScale } as React.CSSProperties}>
       <section className="workspace">
         <section className="contentGrid" ref={frameRef}>
           <div className={`overlayControls ${showOverlayControls ? "overlayControlsPinned" : ""}`} aria-label="Overlay theme">
@@ -159,14 +190,13 @@ function Overlay({
             {fittedMessages.map((message) => (
               <OverlayMessage key={message.id} message={message} source={sourceById.get(message.sourceId)} />
             ))}
-          </div>
-
-          <div className="overlayMeasure" ref={measureRef} aria-hidden="true">
-            {messagePool.map((message) => (
-              <div key={message.id} data-message-id={message.id}>
-                <OverlayMessage message={message} source={sourceById.get(message.sourceId)} measure />
-              </div>
-            ))}
+            <div className="overlayMeasure" ref={measureRef} aria-hidden="true">
+              {messagePool.map((message) => (
+                <div key={message.id} data-message-id={message.id}>
+                  <OverlayMessage message={message} source={sourceById.get(message.sourceId)} measure />
+                </div>
+              ))}
+            </div>
           </div>
         </section>
       </section>
@@ -275,7 +305,7 @@ function App() {
     if (sourceFilter === "all") overlayUrl.searchParams.delete("source");
     else overlayUrl.searchParams.set("source", sourceFilter);
     overlayUrl.searchParams.set("theme", overlayTheme);
-    window.open(overlayUrl.toString(), "chat-overlay", "width=520,height=860,menubar=no,toolbar=no,location=no,status=no");
+    window.open(overlayUrl.toString(), "chat-overlay", "width=440,height=900,menubar=no,toolbar=no,location=no,status=no");
   };
 
   if (isOverlayMode) {

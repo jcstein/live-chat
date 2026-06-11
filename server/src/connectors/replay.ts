@@ -1,5 +1,5 @@
 import type { Server } from "socket.io";
-import type { ClientToServerEvents, ServerToClientEvents } from "@aggregator/shared";
+import type { ClientToServerEvents, Platform, ServerToClientEvents } from "@aggregator/shared";
 import { normalizeMessage } from "../normalizers.js";
 import { AggregatorStore } from "../store.js";
 
@@ -25,14 +25,19 @@ const replayLines = [
   ["x-marketbubble", "MarketBubble", "Deadline is June 11. Build fast."]
 ] as const;
 
-export function startReplayConnector(store: AggregatorStore, io: Server<ClientToServerEvents, ServerToClientEvents>) {
+export function startReplayConnector(
+  store: AggregatorStore,
+  io: Server<ClientToServerEvents, ServerToClientEvents>,
+  replayPlatforms: Set<Platform> = new Set(["twitch", "kick", "x"])
+) {
+  if (replayPlatforms.size === 0) return () => undefined;
   let cursor = 0;
 
   const emitReplay = () => {
     const [sourceId, author, body] = replayLines[cursor % replayLines.length];
     cursor += 1;
     const source = store.getSource(sourceId);
-    if (!source?.enabled) return;
+    if (!source?.enabled || !replayPlatforms.has(source.platform)) return;
 
     const message = normalizeMessage({
       platform: source.platform,
@@ -52,7 +57,7 @@ export function startReplayConnector(store: AggregatorStore, io: Server<ClientTo
   const messageTimer = setInterval(emitReplay, 1300);
   const viewerTimer = setInterval(() => {
     for (const source of store.listSources()) {
-      if (!source.enabled || source.viewerCount === null) continue;
+      if (!source.enabled || source.viewerCount === null || !replayPlatforms.has(source.platform)) continue;
       const wobble = Math.round((Math.random() - 0.45) * 240);
       const next = Math.max(0, source.viewerCount + wobble);
       const updated = store.updateViewerCount(source.id, next);

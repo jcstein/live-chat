@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { normalizeKickWebhook, normalizeMessage } from "./normalizers.js";
+import { normalizeKickWebhook, normalizeMessage, parseTwitchIrcLine } from "./normalizers.js";
 
 describe("normalizers", () => {
   it("normalizes replay messages", () => {
@@ -13,6 +13,18 @@ describe("normalizers", () => {
     expect(message.platform).toBe("twitch");
     expect(message.sourceId).toBe("twitch-banks");
     expect(message.isReplay).toBe(true);
+  });
+
+  it("parses Twitch IRC PRIVMSG lines", () => {
+    const parsed = parseTwitchIrcLine(":chartwitch!chartwitch@chartwitch.tmi.twitch.tv PRIVMSG #banks :nice candle");
+    expect(parsed).toEqual({ author: "chartwitch", channel: "banks", body: "nice candle" });
+    expect(parseTwitchIrcLine("@badge-info=;color=#FF0000 :mod!mod@mod.tmi.twitch.tv PRIVMSG #Ansem :tagged message")).toEqual({
+      author: "mod",
+      channel: "ansem",
+      body: "tagged message"
+    });
+    expect(parseTwitchIrcLine("PING :tmi.twitch.tv")).toBeNull();
+    expect(parseTwitchIrcLine(":tmi.twitch.tv 001 justinfan :Welcome")).toBeNull();
   });
 
   it("normalizes Kick webhooks", () => {

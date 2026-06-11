@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "tsx watch src/index.ts",
     "build": "tsc -p tsconfig.json",
+    "start": "node dist/index.js",
     "test": "vitest run"
   },
   "dependencies": {
@@ -16,6 +17,7 @@
     "socket.io": "^4.8.1"
   },
   "devDependencies": {
+    "@aggregator/mock-platforms": "file:../mock-platforms",
     "@types/cors": "^2.8.17",
     "@types/express": "^5.0.0",
     "@types/node": "^22.10.2",

@@ -36,25 +36,30 @@ body {
 }
 
 .app.dark {
-  --bg: #0a0a0a;
-  --accent: #e8ff9c;
-  --panel: rgba(255, 255, 255, 0.035);
-  --panel-strong: rgba(255, 255, 255, 0.055);
-  --line: rgba(255, 255, 255, 0.16);
-  --muted: rgba(255, 255, 255, 0.52);
+  --bg: #000000;
+  --accent: #ffffff;
+  --panel: rgba(255, 255, 255, 0.03);
+  --panel-strong: rgba(255, 255, 255, 0.05);
+  --line: rgba(255, 255, 255, 0.28);
+  --muted: rgba(255, 255, 255, 0.55);
   --text: #ffffff;
-  --field: #121212;
+  --field: #0a0a0a;
 }
 
 .app.light {
   --bg: #f7f7f2;
-  --accent: #d8f86f;
+  --accent: #0a0a0a;
   --panel: rgba(255, 255, 255, 0.82);
   --panel-strong: rgba(255, 255, 255, 0.96);
-  --line: rgba(0, 0, 0, 0.14);
+  --line: rgba(0, 0, 0, 0.3);
   --muted: rgba(0, 0, 0, 0.54);
   --text: #0a0a0a;
   --field: #f7f7f2;
+}
+
+.light .primary,
+.light .status {
+  color: #ffffff;
 }
 
 .app.overlayMode {
@@ -62,15 +67,17 @@ body {
   min-height: 100vh;
   color: #f8fafc;
   background: transparent;
+  /* Type tuned for a ~420x900 OBS browser source at 1080p; ?scale= adjusts it. */
+  font-size: calc(16px * var(--overlayScale, 1));
 }
 
 .app.overlay-dark {
-  background: rgba(10, 10, 10, 0.76);
+  background: rgba(0, 0, 0, 0.93);
 }
 
 .app.overlay-light {
   color: #0a0a0a;
-  background: rgba(247, 247, 242, 0.82);
+  background: rgba(247, 247, 242, 0.95);
 }
 
 .rail {
@@ -93,7 +100,7 @@ body {
 }
 
 .brand strong {
-  font-family: "Walburn Regular", Georgia, serif;
+  font-family: "Didot", "Bodoni 72", Georgia, serif;
   font-size: 23px;
   font-weight: 400;
   line-height: 1;
@@ -103,6 +110,7 @@ body {
   font-size: 11px;
   font-weight: 800;
   text-transform: uppercase;
+  letter-spacing: 0.12em;
 }
 
 .brand small,
@@ -120,11 +128,10 @@ body {
   place-items: center;
   width: 44px;
   height: 44px;
-  border: 1px solid rgba(232, 255, 156, 0.42);
-  border-radius: 8px;
-  color: #0a0a0a;
-  background: var(--accent);
-  font-family: "Walburn Regular", Georgia, serif;
+  border: 1px solid #ffffff;
+  color: #ffffff;
+  background: #0a0a0a;
+  font-family: "Didot", "Bodoni 72", Georgia, serif;
   font-size: 18px;
 }
 
@@ -140,7 +147,6 @@ body {
   gap: 8px;
   min-height: 108px;
   border: 1px solid var(--line);
-  border-radius: 8px;
   background: var(--panel);
   padding: 15px;
   color: var(--text);
@@ -158,20 +164,21 @@ body {
 
 .status {
   align-self: start;
-  border-radius: 999px;
   padding: 4px 9px;
   color: #0a0a0a;
   background: var(--accent);
   font-size: 11px;
   font-weight: 900;
   text-transform: uppercase;
+  letter-spacing: 0.08em;
 }
 
 .count {
   grid-column: 2;
   color: var(--text);
-  font-size: 20px;
-  font-weight: 900;
+  font-family: "Didot", "Bodoni 72", Georgia, serif;
+  font-size: 22px;
+  font-weight: 700;
   text-align: right;
 }
 
@@ -215,7 +222,7 @@ p {
 }
 
 h1 {
-  font-family: "Walburn Regular", Georgia, serif;
+  font-family: "Didot", "Bodoni 72", Georgia, serif;
   font-size: 46px;
   font-weight: 400;
   line-height: 1.05;
@@ -233,7 +240,7 @@ input,
 select {
   min-height: 42px;
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: 0;
   color: var(--text);
   background: var(--field);
   padding: 0 13px;
@@ -252,7 +259,6 @@ button {
 
 .connectionNotice {
   border: 1px solid rgba(251, 113, 133, 0.48);
-  border-radius: 8px;
   background: rgba(251, 113, 133, 0.12);
   padding: 10px 14px;
   color: var(--text);
@@ -271,15 +277,23 @@ button {
   align-content: center;
   min-height: 88px;
   border: 1px solid var(--line);
-  border-radius: 8px;
   background: var(--panel);
   padding: 16px 20px;
   text-align: left;
 }
 
+.metric small {
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  font-size: 11px;
+  font-weight: 800;
+}
+
 .metric strong {
   color: var(--text);
-  font-size: 36px;
+  font-family: "Didot", "Bodoni 72", Georgia, serif;
+  font-size: 38px;
+  font-weight: 700;
   line-height: 1;
 }
 
@@ -302,7 +316,6 @@ button {
 .healthPanel,
 .empty {
   border: 1px solid var(--line);
-  border-radius: 8px;
   background: var(--panel);
 }
 
@@ -328,29 +341,95 @@ button {
   line-height: 1.35;
 }
 
+.messageMeta .creatorName {
+  padding: 2px 10px;
+  color: var(--bg, #0a0a0a);
+  background: var(--text, #ffffff);
+  font-family: "Didot", "Bodoni 72", Georgia, serif;
+  font-size: 1.1em;
+  font-weight: 700;
+}
+
+/* Broadcast lower-third treatment in overlay mode: inverted banner, editorial serif. */
+.overlayMode .messageMeta .creatorName {
+  border-radius: 0;
+  padding: 2px 10px;
+  color: #0a0a0a;
+  background: #ffffff;
+  font-family: "Didot", "Bodoni 72", Georgia, serif;
+  font-size: 1.1em;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-shadow: none;
+}
+
+.overlay-light .messageMeta .creatorName {
+  color: #ffffff;
+  background: #0a0a0a;
+}
+
+.chatContext {
+  font-weight: 600;
+}
+
+.message.fromCreator {
+  border-left: 3px solid var(--accent);
+}
+
+.overlayMode .message.fromCreator {
+  border-left: none;
+  padding-left: 14px;
+  box-shadow: inset 3px 0 0 #ffffff;
+}
+
+.overlay-light .message.fromCreator {
+  box-shadow: inset 3px 0 0 #0a0a0a;
+}
+
 .badge,
 .replayBadge {
-  border-radius: 999px;
-  padding: 4px 9px;
-  color: #0a0a0a;
-  background: var(--accent);
+  border: 1px solid var(--line);
+  padding: 3px 8px;
+  color: var(--text);
+  background: transparent;
   font-size: 11px;
   font-weight: 900;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
 }
 
-.platform-twitch .badge,
-.platform-twitch.overlayViewerChip {
-  background: #a78bfa;
+.replayBadge {
+  color: var(--muted);
 }
 
-.platform-kick .badge,
-.platform-kick.overlayViewerChip {
-  background: #6ee787;
+.dark .platform-twitch .badge {
+  border-color: rgba(167, 139, 250, 0.55);
+  color: #a78bfa;
 }
 
-.platform-x .badge,
-.platform-x.overlayViewerChip {
-  background: #58c3ff;
+.dark .platform-kick .badge {
+  border-color: rgba(110, 231, 135, 0.55);
+  color: #6ee787;
+}
+
+.dark .platform-x .badge {
+  border-color: rgba(88, 195, 255, 0.55);
+  color: #58c3ff;
+}
+
+.light .platform-twitch .badge {
+  border-color: rgba(91, 60, 196, 0.55);
+  color: #5b3cc4;
+}
+
+.light .platform-kick .badge {
+  border-color: rgba(21, 128, 61, 0.55);
+  color: #15803d;
+}
+
+.light .platform-x .badge {
+  border-color: rgba(3, 105, 161, 0.55);
+  color: #0369a1;
 }
 
 .healthPanel {
@@ -415,7 +494,7 @@ button {
   height: 100vh;
   max-width: none;
   margin: 0;
-  padding: clamp(28px, 5vh, 56px) clamp(28px, 5vw, 64px);
+  padding: clamp(18px, 3vh, 32px) clamp(18px, 3.5vw, 44px);
   overflow: hidden;
 }
 
@@ -423,78 +502,167 @@ button {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 20px;
-  min-height: 92px;
-  margin-bottom: 28px;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+  border-top: 2px solid currentColor;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.35);
+  padding: 8px 0 10px;
+}
+
+.overlay-light .overlayViewerBar {
+  border-bottom-color: rgba(10, 10, 10, 0.3);
 }
 
 .overlayViewerBar small {
   display: block;
   color: rgba(255, 255, 255, 0.62);
-  font-size: 16px;
-  font-weight: 900;
+  font-size: 0.69em;
+  font-weight: 800;
   text-transform: uppercase;
-  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.72);
+  letter-spacing: 0.16em;
 }
 
 .overlayViewerBar strong {
-  color: #e8ff9c;
-  font-size: clamp(42px, 7vw, 68px);
+  color: #ffffff;
+  font-family: "Didot", "Bodoni 72", Georgia, serif;
+  font-size: 1.9em;
+  font-weight: 700;
   line-height: 0.95;
-  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.72);
+}
+
+.overlay-light .overlayViewerBar small {
+  color: rgba(10, 10, 10, 0.58);
+}
+
+.overlay-light .overlayViewerBar strong {
+  color: #0a0a0a;
 }
 
 .overlayViewerChips {
   display: flex;
+  flex-basis: 100%;
   flex-wrap: wrap;
-  justify-content: flex-end;
-  gap: 8px;
+  justify-content: flex-start;
+  gap: 6px;
 }
 
 .overlayViewerChip {
-  border-radius: 999px;
-  padding: 7px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  padding: 4px 8px;
+  color: #ffffff;
+  font-size: 0.69em;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+}
+
+.overlay-light .overlayViewerChip {
+  border-color: rgba(10, 10, 10, 0.4);
   color: #0a0a0a;
-  font-size: 15px;
-  font-weight: 950;
+}
+
+/* Broadcast tag treatment: outlined, square, platform color as ink not fill. */
+.overlayMode .badge,
+.overlayMode .replayBadge,
+.overlayMode .overlayViewerChip {
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  border-radius: 0;
+  background: transparent;
+  color: #ffffff;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
 }
 
-.overlay-clear,
-.app.overlayMode.overlay-clear,
-.app.overlayMode.overlay-clear .workspace,
-.app.overlayMode.overlay-clear .contentGrid,
-.app.overlayMode.overlay-clear .overlayViewerBar,
-.app.overlayMode.overlay-clear .message {
-  background: transparent !important;
+/* Relative to the meta row so it tracks the overlay scale without compounding. */
+.overlayMode .badge,
+.overlayMode .replayBadge {
+  font-size: 0.92em;
 }
 
-.overlay-clear .message,
-.overlay-clear .overlayViewerBar {
-  border-color: transparent;
-  box-shadow: none;
+.overlayMode .replayBadge {
+  border-color: rgba(255, 255, 255, 0.3);
+  color: rgba(255, 255, 255, 0.6);
 }
 
-.overlay-clear .badge,
-.overlay-clear .replayBadge,
-.overlay-clear .overlayViewerChip {
-  padding-right: 0;
-  padding-left: 0;
-  color: #ffffff;
-  background: transparent;
-  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.72);
+.overlayMode .platform-twitch .badge,
+.overlayMode .overlayViewerChip.platform-twitch {
+  border-color: rgba(196, 181, 253, 0.6);
+  color: #c4b5fd;
+}
+
+.overlayMode .platform-kick .badge,
+.overlayMode .overlayViewerChip.platform-kick {
+  border-color: rgba(134, 239, 172, 0.6);
+  color: #86efac;
+}
+
+.overlayMode .platform-x .badge,
+.overlayMode .overlayViewerChip.platform-x {
+  border-color: rgba(125, 211, 252, 0.6);
+  color: #7dd3fc;
+}
+
+.overlay-light .badge,
+.overlay-light .replayBadge,
+.overlay-light .overlayViewerChip {
+  border-color: rgba(10, 10, 10, 0.45);
+  color: #0a0a0a;
+}
+
+.overlay-light .platform-twitch .badge,
+.overlay-light .overlayViewerChip.platform-twitch {
+  border-color: rgba(91, 60, 196, 0.55);
+  color: #5b3cc4;
+}
+
+.overlay-light .platform-kick .badge,
+.overlay-light .overlayViewerChip.platform-kick {
+  border-color: rgba(21, 128, 61, 0.55);
+  color: #15803d;
+}
+
+.overlay-light .platform-x .badge,
+.overlay-light .overlayViewerChip.platform-x {
+  border-color: rgba(3, 105, 161, 0.55);
+  color: #0369a1;
 }
 
 .overlayFeed {
+  position: relative;
   display: flex;
   min-height: 0;
   flex-direction: column;
-  gap: 24px;
+  gap: 16px;
   overflow: hidden;
+}
+
+/* Editorial rule lines between tape entries (and the hidden measure copies,
+   so fitted heights match the rendered feed). */
+.overlayMode .overlayFeed .message,
+.overlayMode .overlayMeasure .message {
+  border-top: 1px solid rgba(255, 255, 255, 0.16);
+  padding-top: 12px;
+}
+
+.overlay-light .overlayFeed .message {
+  border-top-color: rgba(10, 10, 10, 0.16);
 }
 
 .overlayFeed .message {
   flex: 0 0 auto;
+}
+
+@keyframes messageIn {
+  from {
+    opacity: 0;
+  }
+}
+
+.feed .message,
+.overlayFeed .message {
+  animation: messageIn 320ms ease-out;
 }
 
 .overlayMode .message {
@@ -505,29 +673,28 @@ button {
 
 .overlayMode .messageMeta {
   color: rgba(255, 255, 255, 0.72);
-  font-size: clamp(16px, 2.2vw, 22px);
-  gap: 14px;
-  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.78);
+  font-size: 0.75em;
+  gap: 8px;
+  row-gap: 3px;
+  flex-wrap: wrap;
 }
 
 .overlayMode .message p {
-  margin-top: 12px;
+  margin-top: 5px;
   color: #fff;
-  font-size: clamp(24px, 3.1vw, 34px);
-  line-height: 1.24;
-  text-shadow: 0 3px 16px rgba(0, 0, 0, 0.82);
+  font-size: 1.1em;
+  font-weight: 600;
+  line-height: 1.3;
 }
 
 .overlay-light .messageMeta,
 .overlay-light .overlayViewerBar small {
   color: rgba(10, 10, 10, 0.58);
-  text-shadow: none;
 }
 
 .overlay-light .message p,
 .overlay-light .overlayViewerBar strong {
   color: #0a0a0a;
-  text-shadow: none;
 }
 
 .overlayControls {
@@ -550,7 +717,7 @@ button {
 .overlayControls:focus-within,
 .overlayControls.overlayControlsPinned {
   opacity: 1;
-  border-color: rgba(232, 255, 156, 0.28);
+  border-color: rgba(255, 255, 255, 0.32);
   background: rgba(10, 10, 10, 0.56);
   backdrop-filter: blur(10px);
 }
@@ -568,12 +735,14 @@ button {
 
 .overlayControls button.active {
   color: #0a0a0a;
-  background: #e8ff9c;
+  background: #ffffff;
 }
 
+/* Lives inside .overlayFeed so measured widths (and thus wrapping/heights)
+   exactly match the rendered feed. */
 .overlayMeasure {
   position: absolute;
-  width: calc(100% - 128px);
+  width: 100%;
   left: -9999px;
   top: 0;
   visibility: hidden;
