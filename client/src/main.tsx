@@ -15,8 +15,34 @@ const showOverlayControls = overlayParams.get("controls") === "1";
 const overlayScaleParam = Number(overlayParams.get("scale"));
 const initialOverlayScale = Number.isFinite(overlayScaleParam) && overlayScaleParam > 0 ? Math.min(2, Math.max(0.6, overlayScaleParam)) : 1;
 const platforms: Platform[] = ["twitch", "kick", "x"];
+const OVERLAY_STATE_KEY = "market-bubble-overlay-state";
 // Must match the CSS gap on .overlayFeed.
 const OVERLAY_FEED_GAP = 16;
+
+type SharedOverlayState = {
+  paused: boolean;
+  platformFilter: Platform | "all";
+  sourceFilter: string;
+};
+
+function readSharedOverlayState(): SharedOverlayState | null {
+  try {
+    const value = window.localStorage.getItem(OVERLAY_STATE_KEY);
+    if (!value) return null;
+    const parsed = JSON.parse(value) as Partial<SharedOverlayState>;
+    const platformFilter = parsed.platformFilter;
+    if (platformFilter && platformFilter !== "all" && !platforms.includes(platformFilter as Platform)) return null;
+    return {
+      paused: parsed.paused === true,
+      platformFilter: platformFilter ?? "all",
+      sourceFilter: typeof parsed.sourceFilter === "string" ? parsed.sourceFilter : "all"
+    };
+  } catch {
+    return null;
+  }
+}
+
+const initialSharedOverlayState = isOverlayMode ? readSharedOverlayState() : null;
 
 if (isOverlayMode) {
   document.documentElement.style.background = "transparent";
@@ -79,13 +105,15 @@ function Overlay({
   sources,
   overlayTheme,
   setOverlayTheme,
-  viewerStats
+  viewerStats,
+  paused
 }: {
   messages: ChatMessage[];
   sources: Source[];
   overlayTheme: OverlayTheme;
   setOverlayTheme: (theme: OverlayTheme) => void;
   viewerStats: OverlayViewerStats;
+  paused: boolean;
 }) {
   const frameRef = useRef<HTMLDivElement | null>(null);
   const feedRef = useRef<HTMLDivElement | null>(null);
@@ -189,7 +217,7 @@ function Overlay({
 
           <div className="overlayViewerBar">
             <div>
-              <small>{viewerStats.label}</small>
+              <small>{viewerStats.label} {paused ? <span className="overlayPaused">Paused</span> : null}</small>
               <strong>{formatCount(viewerStats.totalKnown)}</strong>
             </div>
             <div className="overlayViewerChips">
@@ -224,11 +252,11 @@ function App() {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [health, setHealth] = useState<ConnectorHealth[]>([]);
   const [viewers, setViewers] = useState<ViewerSummary>({ totalKnown: 0, byPlatform: { twitch: 0, kick: 0, x: 0 }, updatedAt: new Date().toISOString() });
-  const [paused, setPaused] = useState(false);
+  const [paused, setPaused] = useState(initialSharedOverlayState?.paused ?? false);
   const [buffered, setBuffered] = useState<ChatMessage[]>([]);
   const [query, setQuery] = useState("");
-  const [platformFilter, setPlatformFilter] = useState<Platform | "all">((overlayParams.get("platform") as Platform | null) ?? "all");
-  const [sourceFilter, setSourceFilter] = useState(overlayParams.get("source") ?? "all");
+  const [platformFilter, setPlatformFilter] = useState<Platform | "all">(initialSharedOverlayState?.platformFilter ?? (overlayParams.get("platform") as Platform | null) ?? "all");
+  const [sourceFilter, setSourceFilter] = useState(initialSharedOverlayState?.sourceFilter ?? overlayParams.get("source") ?? "all");
   const [dark, setDark] = useState(true);
   const [overlayTheme, setOverlayTheme] = useState<OverlayTheme>(getInitialOverlayTheme);
   const [connected, setConnected] = useState(socket.connected);
@@ -236,6 +264,45 @@ function App() {
   useEffect(() => {
     document.documentElement.classList.toggle("transparentRoot", isOverlayMode);
     document.body.classList.toggle("transparentRoot", isOverlayMode);
+  }, []);
+
+  useEffect(() => {
+    if (isOverlayMode) return;
+    const state: SharedOverlayState = { paused, platformFilter, sourceFilter };
+    window.localStorage.setItem(OVERLAY_STATE_KEY, JSON.stringify(state));
+  }, [paused, platformFilter, sourceFilter]);
+
+  useEffect(() => {
+    if (!isOverlayMode) return;
+    const applyState = (state: SharedOverlayState) => {
+      setPlatformFilter(state.platformFilter);
+      setSourceFilter(state.sourceFilter);
+      const nextUrl = new URL(window.location.href);
+      if (state.platformFilter === "all") nextUrl.searchParams.delete("platform");
+      else nextUrl.searchParams.set("platform", state.platformFilter);
+      if (state.sourceFilter === "all") nextUrl.searchParams.delete("source");
+      else nextUrl.searchParams.set("source", state.sourceFilter);
+      window.history.replaceState(null, "", nextUrl.toString());
+      setPaused((wasPaused) => {
+        if (wasPaused && !state.paused) {
+          setBuffered((pending) => {
+            setMessages((current) => [...pending, ...current].slice(0, 250));
+            return [];
+          });
+        }
+        return state.paused;
+      });
+    };
+    const onStorage = (event: StorageEvent) => {
+      if (event.key !== OVERLAY_STATE_KEY || !event.newValue) return;
+      try {
+        applyState(JSON.parse(event.newValue) as SharedOverlayState);
+      } catch {
+        // Ignore malformed state written by older builds.
+      }
+    };
+    window.addEventListener("storage", onStorage);
+    return () => window.removeEventListener("storage", onStorage);
   }, []);
 
   useEffect(() => {
@@ -324,7 +391,7 @@ function App() {
   };
 
   if (isOverlayMode) {
-    return <Overlay messages={visibleMessages} sources={sources} overlayTheme={overlayTheme} setOverlayTheme={setOverlayTheme} viewerStats={overlayViewerStats} />;
+    return <Overlay messages={visibleMessages} sources={sources} overlayTheme={overlayTheme} setOverlayTheme={setOverlayTheme} viewerStats={overlayViewerStats} paused={paused} />;
   }
 
   return (

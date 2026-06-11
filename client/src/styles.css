@@ -527,6 +527,20 @@ button {
   letter-spacing: 0.16em;
 }
 
+.overlayPaused {
+  display: inline-block;
+  margin-left: 7px;
+  padding: 2px 5px;
+  color: #0a0a0a;
+  background: #ffffff;
+  letter-spacing: 0.08em;
+}
+
+.overlay-light .overlayPaused {
+  color: #ffffff;
+  background: #0a0a0a;
+}
+
 .overlayViewerBar strong {
   color: #ffffff;
   font-family: "Didot", "Bodoni 72", Georgia, serif;
