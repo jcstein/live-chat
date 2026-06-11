@@ -82,6 +82,7 @@ describe("connectors against mock platform APIs", () => {
     try {
       const message = await waitForMessage(events, "x");
       expect(message.sourceId).toMatch(/^x-/);
+      expect(message.author.toLowerCase()).not.toBe(store.getSource(message.sourceId)?.handle.toLowerCase());
       await new Promise((resolve) => setTimeout(resolve, 700));
       const reach = store.getSource(message.sourceId)?.audience?.value;
       expect(typeof reach).toBe("number");

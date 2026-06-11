@@ -49,6 +49,17 @@ const xPosts: Record<Channel, string[]> = {
   marketbubble: ["Challenge deadline is June 11. Submissions are heating up.", "Live tape demo day. Twitch + Kick + X in one view."]
 };
 
+const xReplies = [
+  "This is exactly why I keep the notifications on.",
+  "That call aged well. What level are you watching next?",
+  "The timeline is split on this one.",
+  "Can you break down the position sizing?",
+  "I was early, but at least I was not wrong.",
+  "Prediction market moved right after this post.",
+  "Watching the stream and the tape at the same time.",
+  "The replies are more bullish than the chart."
+];
+
 function pick<T>(items: readonly T[]): T {
   return items[Math.floor(Math.random() * items.length)];
 }
@@ -168,12 +179,19 @@ export function createMockPlatforms(options: { port?: number } = {}): Promise<Mo
     response.setHeader("Content-Type", "application/json");
     response.setHeader("Transfer-Encoding", "chunked");
     response.flushHeaders();
+    let postIndex = 0;
     const timer = setInterval(() => {
       const channel = pick(channels);
-      const username = xHandles[channel];
+      const fromCreator = postIndex++ % 4 === 3;
+      const username = fromCreator ? xHandles[channel] : pick(chatters);
       const post = {
-        data: { id: randomUUID(), text: pick(xPosts[channel]), author_id: `u-${channel}` },
-        includes: { users: [{ id: `u-${channel}`, username }] }
+        data: {
+          id: randomUUID(),
+          text: fromCreator ? pick(xPosts[channel]) : `@${xHandles[channel]} ${pick(xReplies)}`,
+          author_id: `u-${username.toLowerCase()}`
+        },
+        includes: { users: [{ id: `u-${username.toLowerCase()}`, username }] },
+        matching_rules: [{ id: `rule-${channel}`, tag: channel }]
       };
       response.write(`${JSON.stringify(post)}\r\n`);
     }, 3800);

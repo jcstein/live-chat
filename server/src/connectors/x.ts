@@ -9,6 +9,7 @@ type Io = Server<ClientToServerEvents, ServerToClientEvents>;
 type StreamedPost = {
   data?: { id: string; text: string; author_id?: string };
   includes?: { users?: { id: string; username: string }[] };
+  matching_rules?: { id: string; tag?: string }[];
 };
 
 export function startXConnector(store: AggregatorStore, io: Io, config: XConfig = platformConfig.x) {
@@ -44,7 +45,8 @@ export function startXConnector(store: AggregatorStore, io: Io, config: XConfig 
     const username = post.includes?.users?.[0]?.username;
     const text = post.data?.text;
     if (!username || !text) return;
-    const sourceId = byHandle.get(username.toLowerCase());
+    const ruleTag = post.matching_rules?.find((rule) => rule.tag)?.tag?.toLowerCase();
+    const sourceId = (ruleTag ? byHandle.get(ruleTag) : undefined) ?? byHandle.get(username.toLowerCase());
     if (!sourceId || !store.getSource(sourceId)?.enabled) return;
     const message = normalizeMessage({ platform: "x", sourceId, author: username, body: text });
     const source = store.addMessage(message);

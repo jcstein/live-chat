@@ -63,7 +63,7 @@ function OverlayMessage({ message, source, measure = false }: { message: ChatMes
         ) : (
           <>
             <strong>@{message.author}</strong>
-            <span className="chatContext">in {source?.displayName ?? message.sourceId}</span>
+            <span className="chatContext">{message.platform === "x" ? "replying to" : "in"} {source?.displayName ?? message.sourceId}</span>
           </>
         )}
         <span>{new Date(message.timestamp).toLocaleTimeString([], { hour: "numeric", minute: "2-digit", second: "2-digit" })}</span>
