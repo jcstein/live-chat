@@ -22,10 +22,10 @@ The connectors speak the real platform protocols (Twitch IRC + Helix, Kick publi
 | Command | Mode | What it does |
 | --- | --- | --- |
 | `npm run dev` | `mock` | Starts a local mock of the Twitch/Kick/X APIs and runs the real connectors against it. |
-| `npm run dev:live` | `live` | Connectors hit the real APIs. Twitch chat needs no credentials (anonymous IRC); viewer counts and Kick/X need the credentials in `.env`. |
+| `npm run dev:live` | `live` | Connectors target the real APIs. Live setup is not production-ready yet; see [`docs/LIVE_API_SETUP.md`](docs/LIVE_API_SETUP.md). |
 | `npm run dev:replay` | `replay` | Scripted demo feed, zero network dependencies. |
 
-Set `TWITCH_MODE` / `KICK_MODE` / `X_MODE` to mix modes per platform (e.g. Twitch live, X mocked). Kick webhooks in live mode need a public `AGGREGATOR_PUBLIC_URL` (ngrok/cloudflared). Webhook payloads are verified against Kick's Ed25519 public key.
+Set `TWITCH_MODE` / `KICK_MODE` / `X_MODE` to mix modes per platform (e.g. Twitch live, X mocked). Do not switch all platforms to live until the implementation gaps in [`docs/LIVE_API_SETUP.md`](docs/LIVE_API_SETUP.md) are resolved.
 
 ## Stream Overlay
 
@@ -47,6 +47,6 @@ after 15 minutes without inbound traffic and are not suitable for a live
 broadcast. Change `plan: free` to `plan: starter` before an event that needs an
 always-on feed.
 
-For live mode, set `DATA_MODE=live`, add the platform credentials from
-`.env.example`, and set `AGGREGATOR_PUBLIC_URL` to the service's public HTTPS URL
-so Kick can deliver webhooks.
+For real platform traffic, follow [`docs/LIVE_API_SETUP.md`](docs/LIVE_API_SETUP.md).
+The deployed mock demo is complete, but the current live connectors still need
+authentication and protocol corrections before credentials should be added.
